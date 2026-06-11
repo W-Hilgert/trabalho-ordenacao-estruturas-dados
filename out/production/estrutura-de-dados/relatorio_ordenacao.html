@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Análise Comparativa de Algoritmos de Ordenação</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;600;700&display=swap');
+
+  :root {
+    --bg: #0d0f12;
+    --surface: #161920;
+    --surface2: #1e2230;
+    --border: #2a2f3f;
+    --text: #e8eaf0;
+    --muted: #7a8099;
+    --accent: #4f8ef7;
+    --accent2: #34d4a4;
+    --accent3: #f7c34f;
+    --danger: #f76f6f;
+    --purple: #a87ff7;
+    --coral: #f7824f;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.65;
+  }
+
+  .header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 3rem 4rem 2.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -80px; right: -80px;
+    width: 320px; height: 320px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(79,142,247,0.12) 0%, transparent 70%);
+  }
+  .header-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+  }
+  .header h1 {
+    font-size: 2.2rem;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 0.5rem;
+  }
+  .header p {
+    color: var(--muted);
+    font-size: 14px;
+    max-width: 620px;
+  }
+  .header-meta {
+    display: flex; gap: 2rem; margin-top: 1.5rem;
+  }
+  .meta-item { font-size: 13px; color: var(--muted); }
+  .meta-item strong { color: var(--text); font-weight: 600; display: block; font-size: 14px; }
+
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 2rem; }
+
+  section { padding: 2.5rem 0; border-bottom: 1px solid var(--border); }
+  section:last-child { border-bottom: none; }
+
+  h2 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 1.5rem;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  h2::before { content: '//'; font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: var(--muted); }
+
+  h3 {
+    font-size: 1rem; font-weight: 600; color: var(--text);
+    margin-bottom: 1rem; margin-top: 1.5rem;
+  }
+
+  .tabs {
+    display: flex; gap: 4px; margin-bottom: 1.5rem;
+    background: var(--surface); padding: 4px;
+    border-radius: 8px; border: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .tab {
+    padding: 0.4rem 1rem; font-size: 13px; font-weight: 600;
+    border: none; border-radius: 5px; cursor: pointer;
+    background: transparent; color: var(--muted);
+    transition: all 0.15s;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active { background: var(--surface2); color: var(--text); }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  table {
+    width: 100%; border-collapse: collapse;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+  }
+  thead th {
+    background: var(--surface2);
+    padding: 0.6rem 0.8rem;
+    text-align: right;
+    color: var(--muted);
+    font-weight: 600;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  thead th:first-child { text-align: left; color: var(--text); }
+  tbody tr:hover { background: rgba(255,255,255,0.03); }
+  tbody td {
+    padding: 0.5rem 0.8rem;
+    border-bottom: 1px solid rgba(42,47,63,0.5);
+    text-align: right;
+    color: var(--text);
+  }
+  tbody td:first-child { text-align: left; color: var(--accent3); font-weight: 600; }
+  .na { color: var(--muted) !important; font-style: italic; }
+
+  .best { color: var(--accent2) !important; font-weight: 600; }
+  .worst { color: var(--danger) !important; }
+
+  .chart-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .chart-title {
+    font-size: 13px; font-weight: 600; color: var(--muted);
+    margin-bottom: 1rem; text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .chart-container { position: relative; width: 100%; height: 320px; }
+
+  .legend {
+    display: flex; flex-wrap: wrap; gap: 12px;
+    margin-top: 1rem;
+  }
+  .legend-item {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 12px; color: var(--muted);
+  }
+  .legend-dot {
+    width: 10px; height: 10px; border-radius: 2px;
+  }
+
+  .cards {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px; margin-bottom: 2rem;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px; padding: 1rem;
+  }
+  .card-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px; }
+  .card-value { font-size: 1.4rem; font-weight: 700; }
+  .card-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .complexity-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 12px;
+  }
+  .complexity-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px; padding: 1rem 1.2rem;
+  }
+  .alg-name { font-weight: 700; font-size: 14px; margin-bottom: 0.5rem; }
+  .complexity-row { display: flex; justify-content: space-between; font-size: 12px; padding: 2px 0; }
+  .complexity-row .label { color: var(--muted); }
+  .complexity-row .val { font-family: 'IBM Plex Mono', monospace; }
+  .badge {
+    display: inline-block; padding: 2px 8px; border-radius: 4px;
+    font-size: 11px; font-weight: 600; margin-top: 6px;
+  }
+  .badge-fast { background: rgba(52,212,164,0.15); color: var(--accent2); }
+  .badge-medium { background: rgba(247,195,79,0.15); color: var(--accent3); }
+  .badge-slow { background: rgba(247,111,111,0.15); color: var(--danger); }
+
+  .analysis {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    padding: 1.2rem 1.5rem;
+    margin: 1rem 0;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+  .analysis strong { color: var(--accent2); }
+  .analysis .hl { color: var(--accent3); font-weight: 600; }
+
+  code {
+    font-family: 'IBM Plex Mono', monospace;
+    background: var(--surface2);
+    padding: 1px 5px; border-radius: 3px;
+    font-size: 12px; color: var(--accent3);
+  }
+
+  footer {
+    text-align: center; padding: 2rem;
+    color: var(--muted); font-size: 12px;
+    border-top: 1px solid var(--border);
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="container">
+    <div class="header-tag">Trabalho 2 · Algoritmos &amp; Estruturas de Dados</div>
+    <h1>Análise Comparativa de<br>Algoritmos de Ordenação</h1>
+    <p>Benchmarking de 7 algoritmos em 4 cenários distintos, com 10 execuções por medição e filtragem estatística dos tempos pelo desvio padrão.</p>
+    <div class="header-meta">
+      <div class="meta-item"><strong>7 algoritmos</strong>Bubble · Insertion · Selection · Heap · Shell · Merge · Quick</div>
+      <div class="meta-item"><strong>4 cenários</strong>Crescente · Decrescente · Aleatório · Aleatório c/ rep.</div>
+      <div class="meta-item"><strong>10 execuções</strong>com filtro estatístico (média ± desvio padrão)</div>
+      <div class="meta-item"><strong>10 tamanhos</strong>128 a 65 536 elementos</div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+<section>
+  <h2>Complexidade dos Algoritmos</h2>
+  <div class="complexity-grid">
+    <div class="complexity-card">
+      <div class="alg-name" style="color:#f76f6f">Bubble Sort</div>
+      <div class="complexity-row"><span class="label">Melhor caso</span><span class="val">O(n)</span></div>
+      <div class="complexity-row"><span class="label">Caso médio</span><span class="val">O(n²)</span></div>
+      <div class="complexity-row"><span class="label">Pior caso</span><span class="val">O(n²)</span></div>
+      <div class="complexity-row"><span class="label">Espaço</span><span class="val">O(1)</span></div>
+      <span class="badge badge-slow">Lento para grandes n</span>
+    </div>
+    <div class="complexity-card">
+      <div class="alg-name" style="color:#f7c34f">Insertion Sort</div>
+      <div class="complexity-row"><span class="label">Melhor caso</span><span class="val">O(n)</span></div>
+      <div class="complexity-row"><span class="label">Caso médio</span><span class="val">O(n²)</span></div>
+      <div class="complexity-row"><span class="label">Pior caso</span><span class="val">O(n²)</span></div>
+      <div class="complexity-row"><span class="label">Espaço</span><span class="val">O(1)</span></div>
+      <span class="badge badge-medium">Ótimo para arrays quase ordenados</span>
+    </div>
+    <div class="complexity-card">
+      <div class="alg-name" style="color:#f76f6f">Selection Sort</div>
+      <div class="complexity-row"><span class="label">Melhor caso</span><span class="val">O(n²)</span></div>
+      <div class="complexity-row"><span class="label">Caso médio</span><span class="val">O(n²)</span></div>
+      <div class="complexity-row"><span class="label">Pior caso</span><span class="val">O(n²)</span></div>
+      <div class="complexity-row"><span class="label">Espaço</span><span class="val">O(1)</span></div>
+      <span class="badge badge-slow">Sempre lento</span>
+    </div>
+    <div class="complexity-card">
+      <div class="alg-name" style="color:#a87ff7">Heap Sort</div>
+      <div class="complexity-row"><span class="label">Melhor caso</span><span class="val">O(n log n)</span></div>
+      <div class="complexity-row"><span class="label">Caso médio</span><span class="val">O(n log n)</span></div>
+      <div class="complexity-row"><span class="label">Pior caso</span><span class="val">O(n log n)</span></div>
+      <div class="complexity-row"><span class="label">Espaço</span><span class="val">O(1)</span></div>
+      <span class="badge badge-medium">Consistente, in-place</span>
+    </div>
+    <div class="complexity-card">
+      <div class="alg-name" style="color:#4f8ef7">Shell Sort</div>
+      <div class="complexity-row"><span class="label">Melhor caso</span><span class="val">O(n log n)</span></div>
+      <div class="complexity-row"><span class="label">Caso médio</span><span class="val">O(n log² n)</span></div>
+      <div class="complexity-row"><span class="label">Pior caso</span><span class="val">O(n²)</span></div>
+      <div class="complexity-row"><span class="label">Espaço</span><span class="val">O(1)</span></div>
+      <span class="badge badge-medium">Depende do gap sequence</span>
+    </div>
+    <div class="complexity-card">
+      <div class="alg-name" style="color:#34d4a4">Merge Sort</div>
+      <div class="complexity-row"><span class="label">Melhor caso</span><span class="val">O(n log n)</span></div>
+      <div class="complexity-row"><span class="label">Caso médio</span><span class="val">O(n log n)</span></div>
+      <div class="complexity-row"><span class="label">Pior caso</span><span class="val">O(n log n)</span></div>
+      <div class="complexity-row"><span class="label">Espaço</span><span class="val">O(n)</span></div>
+      <span class="badge badge-fast">Estável e consistente</span>
+    </div>
+    <div class="complexity-card">
+      <div class="alg-name" style="color:#34d4a4">Quick Sort</div>
+      <div class="complexity-row"><span class="label">Melhor caso</span><span class="val">O(n log n)</span></div>
+      <div class="complexity-row"><span class="label">Caso médio</span><span class="val">O(n log n)</span></div>
+      <div class="complexity-row"><span class="label">Pior caso</span><span class="val">O(n²)</span></div>
+      <div class="complexity-row"><span class="label">Espaço</span><span class="val">O(log n)</span></div>
+      <span class="badge badge-fast">Melhor desempenho médio</span>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Resultados por Cenário (nanossegundos)</h2>
+  <div class="tabs" id="scenTabs">
+    <button class="tab active" data-sc="0">Crescente (sem rep.)</button>
+    <button class="tab" data-sc="1">Decrescente (sem rep.)</button>
+    <button class="tab" data-sc="2">Aleatório (sem rep.)</button>
+    <button class="tab" data-sc="3">Aleatório (com rep.)</button>
+  </div>
+
+  <div id="tableArea"></div>
+  <div id="chartArea" class="chart-wrap">
+    <div class="chart-title" id="chartTitle">Crescente (sem rep.) — tempo vs. tamanho do array</div>
+    <div class="legend" id="chartLegend"></div>
+    <div class="chart-container"><canvas id="mainChart" role="img" aria-label="Gráfico de tempo de execução por algoritmo">Tempos de execução dos algoritmos de ordenação.</canvas></div>
+  </div>
+</section>
+
+<section>
+  <h2>Análise Comparativa</h2>
+
+  <div class="analysis">
+    <strong>Cenário 1 — Array Crescente:</strong> O <span class="hl">Insertion Sort</span> se destaca como mais rápido neste cenário, pois apenas verifica que cada elemento já está na posição correta em O(n). O Quick Sort (com pivô mediana-de-três) também é muito eficiente. Bubble Sort e Selection Sort são inaceitavelmente lentos mesmo para n=4096.
+  </div>
+
+  <div class="analysis">
+    <strong>Cenário 2 — Array Decrescente:</strong> O pior caso para Bubble Sort e Insertion Sort, que realizam o máximo de comparações e trocas. Quick Sort e Merge Sort mantêm desempenho O(n log n). Heap Sort também permanece consistente.
+  </div>
+
+  <div class="analysis">
+    <strong>Cenário 3 — Aleatório sem repetições:</strong> O caso mais representativo para comparação. <span class="hl">Quick Sort</span> é o mais rápido, seguido de Merge Sort e Heap Sort. Shell Sort apresenta degradação acentuada para n &gt; 8192 devido ao gap sequence de divisão por 2.
+  </div>
+
+  <div class="analysis">
+    <strong>Cenário 4 — Aleatório com repetições:</strong> Resultados muito similares ao cenário 3. Quick Sort com pivô mediana-de-três não sofre com repetições. Merge Sort e Heap Sort igualmente robustos. Shell Sort apresenta o mesmo comportamento de degradação.
+  </div>
+
+  <div class="analysis">
+    <strong>Conclusão geral:</strong> Para uso prático, <span class="hl">Quick Sort</span> e <span class="hl">Merge Sort</span> são as escolhas superiores. Insertion Sort é ótimo para arrays pequenos ou quase ordenados. Bubble Sort e Selection Sort devem ser evitados para n &gt; 1000. Shell Sort com a sequência de Knuth (ao invés de divisão por 2) teria desempenho significativamente melhor.
+  </div>
+</section>
+
+<section>
+  <h2>Metodologia Estatística</h2>
+  <p style="color:var(--muted); font-size:14px; line-height:1.8; max-width:720px">
+    Para cada combinação de (cenário, algoritmo, tamanho), foram realizadas <strong style="color:var(--text)">10 execuções</strong> medindo o tempo em nanossegundos com <code>time.perf_counter_ns()</code>.<br><br>
+    A partir dessas 10 medições, calcula-se:<br>
+    1. <strong style="color:var(--text)">Média aritmética</strong> <code>x̄ = Σxᵢ / n</code><br>
+    2. <strong style="color:var(--text)">Variância amostral</strong> <code>s² = Σ(xᵢ - x̄)² / (n-1)</code><br>
+    3. <strong style="color:var(--text)">Desvio padrão</strong> <code>s = √s²</code><br>
+    4. <strong style="color:var(--text)">Filtro:</strong> descartam-se execuções fora de <code>[x̄ - s, x̄ + s]</code><br>
+    5. <strong style="color:var(--text)">Média final</strong> calculada somente com os valores dentro do intervalo.<br><br>
+    Algoritmos O(n²) foram executados apenas até n = 4096 para evitar tempo de execução excessivo.
+  </p>
+</section>
+
+</div>
+
+<footer>
+  Trabalho 2 — Algoritmos e Programação: Estruturas de Dados · Análise Comparativa de Ordenação
+</footer>
+
+<script>
+const RESULTS = {"Crescente (sem rep.)":{"128":{"Bubble Sort":314069,"Insertion Sort":8884,"Selection Sort":229442,"Heap Sort":167610,"Shell Sort":45360,"Merge Sort":139850,"Quick Sort":38842},"256":{"Bubble Sort":1203449,"Insertion Sort":20431,"Selection Sort":920129,"Heap Sort":409143,"Shell Sort":105240,"Merge Sort":293244,"Quick Sort":85324},"512":{"Bubble Sort":5757466,"Insertion Sort":47521,"Selection Sort":5188801,"Heap Sort":969863,"Shell Sort":305704,"Merge Sort":599209,"Quick Sort":247696},"1024":{"Bubble Sort":27823656,"Insertion Sort":102515,"Selection Sort":22142695,"Heap Sort":2224464,"Shell Sort":750363,"Merge Sort":1317099,"Quick Sort":591823},"2048":{"Bubble Sort":124838358,"Insertion Sort":218540,"Selection Sort":90272767,"Heap Sort":4982603,"Shell Sort":1748618,"Merge Sort":2756737,"Quick Sort":1285084},"4096":{"Bubble Sort":523664718,"Insertion Sort":455009,"Selection Sort":355843193,"Heap Sort":11094658,"Shell Sort":3957937,"Merge Sort":5838255,"Quick Sort":2850112},"8192":{"Bubble Sort":null,"Insertion Sort":null,"Selection Sort":null,"Heap Sort":24407536,"Shell Sort":8618940,"Merge Sort":12351361,"Quick Sort":6068298},"16384":{"Bubble Sort":null,"Insertion Sort":null,"Selection Sort":null,"Heap Sort":54672632,"Shell Sort":19104411,"Merge Sort":26282893,"Quick Sort":13261043},"32768":{"Bubble Sort":null,"Insertion Sort":null,"Selection Sort":null,"Heap Sort":119686276,"Shell Sort":40807248,"Merge Sort":55606057,"Quick Sort":27823441},"65536":{"Bubble Sort":null,"Insertion Sort":null,"Selection Sort":null,"Heap Sort":254596722,"Shell Sort":90343144,"Merge Sort":116814872,"Quick Sort":58454851}},"Decrescente (sem rep.)":{"128":{"Bubble Sort":648543,"Insertion Sort":482312,"Selection Sort":238020,"Heap Sort":146431,"Shell Sort":71676,"Merge Sort":131600,"Quick Sort":52340},"256":{"Bubble Sort":2607269,"Insertion Sort":1867920,"Selection Sort":930049,"Heap Sort":331274,"Shell Sort":166611,"Merge Sort":282228,"Quick Sort":114610},"512":{"Bubble Sort":12239537,"Insertion Sort":8787370,"Selection Sort":5462782,"Heap Sort":806372,"Shell Sort":489548,"Merge Sort":614424,"Quick Sort":313229},"1024":{"Bubble Sort":57730459,"Insertion Sort":39826738,"Selection Sort":22945874,"Heap Sort":1867831,"Shell Sort":1213629,"Merge Sort":1317797,"Quick Sort":771545},"2048":{"Bubble Sort":259502666,"Insertion Sort":174596113,"Selection Sort":92146212,"Heap Sort":4265845,"Shell Sort":2800482,"Merge Sort":2729389,"Quick Sort":1763659},"4096":{"Bubble Sort":1069158890,"Insertion Sort":714929943,"Selection Sort":366497316,"Heap Sort":9759858,"Shell Sort":6364880,"Merge Sort":5833285,"Quick Sort":3936008},"8192":{"Bubble Sort":null,"Insertion Sort":null,"Selection Sort":null,"Heap Sort":23392525,"Shell Sort":14654194,"Merge Sort":12633105,"Quick Sort":8709764},"16384":{"Bubble Sort":null,"Insertion Sort":null,"Selection Sort":null,"Heap Sort":51265053,"Shell Sort":31187883,"Merge Sort":26025027,"Quick Sort":19139222},"32768":{"Bubble Sort":null,"Insertion Sort":null,"Selection Sort":null,"Heap Sort":107076534,"Shell Sort":66939365,"Merge Sort":55167220,"Quick Sort":41176421},"65536":{"Bubble Sort":null,"Insertion Sort":null,"Selection Sort":null,"Heap Sort":240051038,"Shell Sort":147111561,"Merge Sort":118798515,"Quick Sort":89081820}},"Aleatório (sem rep.)":{"128":{"Bubble Sort":527183,"Insertion Sort":234838,"Selection Sort":245035,"Heap Sort":161251,"Shell Sort":103847,"Merge Sort":186096,"Quick Sort":59191},"256":{"Bubble Sort":2142487,"Insertion Sort":1012155,"Selection Sort":938607,"Heap Sort":380290,"Shell Sort":233307,"Merge Sort":390828,"Quick Sort":146214},"512":{"Bubble Sort":10309093,"Insertion Sort":4625852,"Selection Sort":5614952,"Heap Sort":890975,"Shell Sort":837562,"Merge Sort":846580,"Quick Sort":339029},"1024":{"Bubble Sort":47390946,"Insertion Sort":21609914,"Selection Sort":22588657,"Heap Sort":2085086,"Shell Sort":2270615,"Merge Sort":1824533,"Quick Sort":901815},"2048":{"Bubble Sort":208449245,"Insertion Sort":92871459,"Selection Sort":88392626,"Heap Sort":4729786,"Shell Sort":6340137,"Merge Sort":3921348,"Quick Sort":1950708},"4096":{"Bubble Sort":858943730,"Insertion Sort":386173775,"Selection Sort":362103532,"Heap Sort":10567882,"Shell Sort":19749139,"Merge Sort":8405588,"Quick Sort":4087927},"8192":{"Bubble Sort":null,"Insertion Sort":null,"Selection Sort":null,"Heap Sort":23326953,"Shell Sort":47845542,"Merge Sort":18200480,"Quick Sort":9291415},"16384":{"Bubble Sort":null,"Insertion Sort":null,"Selection Sort":null,"Heap Sort":51946535,"Shell Sort":137657816,"Merge Sort":38708311,"Quick Sort":19337331},"32768":{"Bubble Sort":null,"Insertion Sort":null,"Selection Sort":null,"Heap Sort":118457806,"Shell Sort":511328002,"Merge Sort":86815081,"Quick Sort":40044849},"65536":{"Bubble Sort":null,"Insertion Sort":null,"Selection Sort":null,"Heap Sort":258263949,"Shell Sort":1112894891,"Merge Sort":187375673,"Quick Sort":88571850}},"Aleatório (com rep.)":{"128":{"Bubble Sort":494439,"Insertion Sort":211926,"Selection Sort":241131,"Heap Sort":155479,"Shell Sort":99407,"Merge Sort":163647,"Quick Sort":64986},"256":{"Bubble Sort":2006464,"Insertion Sort":951183,"Selection Sort":923395,"Heap Sort":378698,"Shell Sort":293083,"Merge Sort":366975,"Quick Sort":136506},"512":{"Bubble Sort":9506493,"Insertion Sort":4345699,"Selection Sort":5036479,"Heap Sort":885051,"Shell Sort":633381,"Merge Sort":796187,"Quick Sort":330301},"1024":{"Bubble Sort":46892743,"Insertion Sort":20948176,"Selection Sort":23516834,"Heap Sort":2062019,"Shell Sort":2412112,"Merge Sort":1831381,"Quick Sort":865208},"2048":{"Bubble Sort":207854625,"Insertion Sort":94227345,"Selection Sort":91551925,"Heap Sort":4844374,"Shell Sort":6622692,"Merge Sort":3963918,"Quick Sort":1933543},"4096":{"Bubble Sort":862135459,"Insertion Sort":365405367,"Selection Sort":363833531,"Heap Sort":10619093,"Shell Sort":18692131,"Merge Sort":9243709,"Quick Sort":3926744},"8192":{"Bubble Sort":null,"Insertion Sort":null,"Selection Sort":null,"Heap Sort":24106262,"Shell Sort":45826756,"Merge Sort":18464202,"Quick Sort":8572178},"16384":{"Bubble Sort":null,"Insertion Sort":null,"Selection Sort":null,"Heap Sort":56764186,"Shell Sort":164915057,"Merge Sort":40901490,"Quick Sort":18964938},"32768":{"Bubble Sort":null,"Insertion Sort":null,"Selection Sort":null,"Heap Sort":120889913,"Shell Sort":350797454,"Merge Sort":86242022,"Quick Sort":39337271},"65536":{"Bubble Sort":null,"Insertion Sort":null,"Selection Sort":null,"Heap Sort":261490722,"Shell Sort":875609337,"Merge Sort":186741506,"Quick Sort":89428192}}};
+
+const SCENARIOS = ["Crescente (sem rep.)","Decrescente (sem rep.)","Aleatório (sem rep.)","Aleatório (com rep.)"];
+const ALGS = ["Bubble Sort","Insertion Sort","Selection Sort","Heap Sort","Shell Sort","Merge Sort","Quick Sort"];
+const SIZES = [128,256,512,1024,2048,4096,8192,16384,32768,65536];
+const COLORS = ["#f76f6f","#f7c34f","#f7824f","#a87ff7","#4f8ef7","#34d4a4","#e8eaf0"];
+const DASHES = [[]  ,[5,3]  ,[2,2]  ,[]     ,[4,2]  ,[]     ,[3,3]];
+
+function fmt(v) {
+  if (v === null) return '<span class="na">N/A</span>';
+  if (v >= 1e9) return (v/1e9).toFixed(2) + ' s';
+  if (v >= 1e6) return (v/1e6).toFixed(1) + ' ms';
+  if (v >= 1e3) return (v/1e3).toFixed(1) + ' µs';
+  return v + ' ns';
+}
+
+function buildTable(scName) {
+  const data = RESULTS[scName];
+  const rows = SIZES.map(n => {
+    const row = data[String(n)];
+    return { n, vals: ALGS.map(a => row[a]) };
+  });
+
+  let html = '<div style="overflow-x:auto"><table><thead><tr><th>n</th>';
+  ALGS.forEach(a => { html += `<th>${a}</th>`; });
+  html += '</tr></thead><tbody>';
+
+  rows.forEach(({n, vals}) => {
+    const validVals = vals.filter(v => v !== null);
+    const minVal = Math.min(...validVals);
+    const maxVal = Math.max(...validVals);
+    html += `<tr><td>${n.toLocaleString()}</td>`;
+    vals.forEach(v => {
+      let cls = '';
+      if (v === null) cls = 'na';
+      else if (v === minVal) cls = 'best';
+      else if (v === maxVal) cls = 'worst';
+      html += `<td class="${cls}">${fmt(v)}</td>`;
+    });
+    html += '</tr>';
+  });
+  html += '</tbody></table></div>';
+  return html;
+}
+
+let chartInstance = null;
+
+function buildChart(scName) {
+  const data = RESULTS[scName];
+
+  // Build legend HTML
+  let legendHtml = '';
+  ALGS.forEach((a, i) => {
+    legendHtml += `<div class="legend-item"><div class="legend-dot" style="background:${COLORS[i]}"></div>${a}</div>`;
+  });
+  document.getElementById('chartLegend').innerHTML = legendHtml;
+  document.getElementById('chartTitle').textContent = `${scName} — tempo vs. tamanho (log scale)`;
+
+  const datasets = ALGS.map((a, i) => ({
+    label: a,
+    data: SIZES.map(n => {
+      const v = data[String(n)][a];
+      return v === null ? null : v / 1e6;
+    }),
+    borderColor: COLORS[i],
+    backgroundColor: COLORS[i] + '22',
+    borderWidth: 2,
+    pointRadius: 3,
+    pointHoverRadius: 5,
+    borderDash: DASHES[i],
+    spanGaps: false
+  }));
+
+  if (chartInstance) chartInstance.destroy();
+  chartInstance = new Chart(document.getElementById('mainChart'), {
+    type: 'line',
+    data: { labels: SIZES.map(n => n.toLocaleString()), datasets },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: {
+          type: 'logarithmic',
+          title: { display: true, text: 'Tempo (ms) — escala log', color: '#7a8099', font: { size: 11 } },
+          ticks: { color: '#7a8099', font: { size: 11 },
+            callback: v => v >= 1000 ? (v/1000).toFixed(0)+'s' : v >= 1 ? v.toFixed(0)+'ms' : v.toFixed(3)+'ms'
+          },
+          grid: { color: 'rgba(42,47,63,0.8)' }
+        },
+        x: {
+          ticks: { color: '#7a8099', font: { size: 11 }, maxRotation: 45 },
+          grid: { color: 'rgba(42,47,63,0.5)' }
+        }
+      }
+    }
+  });
+}
+
+function render(scIdx) {
+  const scName = SCENARIOS[scIdx];
+  document.getElementById('tableArea').innerHTML = buildTable(scName);
+  buildChart(scName);
+}
+
+document.getElementById('scenTabs').addEventListener('click', e => {
+  const tab = e.target.closest('.tab');
+  if (!tab) return;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  tab.classList.add('active');
+  render(+tab.dataset.sc);
+});
+
+render(0);
+</script>
+</body>
+</html>
