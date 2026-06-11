@@ -1,4 +1,6 @@
 import java.util.*;
+import java.io.FileWriter;
+import java.io.IOException;
 
 public class SortingAnalysis {
 
@@ -266,6 +268,57 @@ public class SortingAnalysis {
         return System.nanoTime() - start;
     }
 
+    static void gerarReadme(
+            double[][][] results,
+            int[] sizes,
+            String[] scenarioNames,
+            String[] algNames
+    ) throws IOException {
+
+        FileWriter md = new FileWriter("RESULTADOS.md");
+
+        md.write("# Resultados dos Benchmarks\n\n");
+
+        for (int sc = 0; sc < scenarioNames.length; sc++) {
+
+            md.write("## " + scenarioNames[sc] + "\n\n");
+
+            md.write("| n |");
+            for (String alg : algNames) {
+                md.write(" " + alg + " |");
+            }
+            md.write("\n");
+
+            md.write("|---|");
+            for (int i = 0; i < algNames.length; i++) {
+                md.write("---|");
+            }
+            md.write("\n");
+
+            for (int si = 0; si < sizes.length; si++) {
+
+                md.write("| " + sizes[si] + " |");
+
+                for (int ai = 0; ai < algNames.length; ai++) {
+
+                    if (results[sc][si][ai] < 0) {
+                        md.write(" N/A |");
+                    } else {
+                        md.write(" " +
+                                String.format("%.0f", results[sc][si][ai]) +
+                                " |");
+                    }
+                }
+
+                md.write("\n");
+            }
+
+            md.write("\n\n");
+        }
+
+        md.close();
+    }
+
     // 5.  MAIN
 
     public static void main(String[] args) {
@@ -350,6 +403,12 @@ public class SortingAnalysis {
                 }
                 System.out.println();
             }
+        }
+        try {
+            gerarReadme(results, sizes, scenarioNames, algNames);
+            System.out.println("\nArquivo RESULTADOS.md gerado com sucesso!");
+        } catch (Exception e) {
+            e.printStackTrace();
         }
     }
 }
